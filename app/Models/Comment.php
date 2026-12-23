@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Comment extends Model
 {
@@ -15,6 +16,7 @@ class Comment extends Model
         'post_category',
         'sentiment',
         'labelled_at',
+        'facebook_post_id',
     ];
 
     protected function casts(): array
@@ -23,5 +25,10 @@ class Comment extends Model
             'comment_date' => 'datetime',
             'labelled_at' => 'datetime',
         ];
+    }
+
+    public function facebookPost(): BelongsTo
+    {
+        return $this->belongsTo(FacebookPost::class, 'facebook_post_id');
     }
 }

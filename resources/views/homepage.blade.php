@@ -3,286 +3,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Selangor Sentiment Analysis Mockup</title>
+    <title>Selangor Public Feedback</title>
     <style>
         :root {
-            --red: #b90e1b;
-            --gold: #e5a500;
-            --ink: #111111;
+            --amber: #f59e0b;
+            --amber-strong: #d97706;
+            --ink: #111827;
+            --muted: #6b7280;
+            --panel: #ffffff;
+            --panel-soft: #f9fafb;
+            --line: #e5e7eb;
         }
-
-        * {
-            box-sizing: border-box;
-        }
-
+        * { box-sizing: border-box; }
         body {
             margin: 0;
-            min-height: 100vh;
-            overflow-x: hidden;
             color: var(--ink);
-            background: #ffffff;
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .homepage {
-            position: relative;
-            min-height: 100vh;
-            background: #ffffff;
-            overflow: hidden;
-        }
-
-        .top-band,
-        .bottom-band {
-            position: absolute;
-            left: 0;
-            width: 100%;
-            height: 7.5%;
-            z-index: 1;
             background:
-                radial-gradient(ellipse at 12% 95%, transparent 0 58px, var(--gold) 60px 66px, transparent 68px),
-                linear-gradient(135deg, transparent 0 70%, var(--gold) 70%, var(--red) 100%);
+                radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.10), transparent 24rem),
+                linear-gradient(145deg, #ffffff 0%, #f8fafc 62%, #f3f4f6 100%);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
         }
-
-        .top-band {
+        a { color: inherit; text-decoration: none; }
+        .shell { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; }
+        .sidebar {
+            position: sticky;
             top: 0;
-            transform: rotate(180deg);
-        }
-
-        .bottom-band {
-            bottom: 0;
-            transform: none;
-        }
-
-        .top-band::before,
-        .bottom-band::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            right: -70px;
-            width: 210px;
-            height: 100%;
-            background: var(--red);
-            clip-path: polygon(55% 0, 100% 0, 100% 100%, 0 100%, 28% 55%);
-        }
-
-        .hero {
-            position: relative;
-            z-index: 2;
-            min-height: 100vh;
+            height: 100vh;
+            padding: 0 16px 16px;
+            border-right: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(18px);
             display: flex;
             flex-direction: column;
+        }
+        .brand {
+            display: flex;
             align-items: center;
-            text-align: center;
-            padding: clamp(75px, 13vh, 130px) 24px clamp(80px, 12vh, 120px) 210px;
+            gap: 10px;
+            height: 70px;
+            margin: 0 -16px 18px;
+            padding: 0 26px;
+            border-bottom: 1px solid var(--line);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
         }
-
-        .homepage-menu {
-            position: fixed;
-            z-index: 10;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 210px;
+        .guest-navigation { flex: 1; }
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #fbbf24, #d97706);
+            color: #18181b;
+            font-size: 13px;
+        }
+        .nav-label {
+            margin: 18px 10px 8px;
+            color: #71717a;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+        .nav-link {
             display: flex;
-            flex-direction: column;
-            padding: 28px 16px;
-            background: #31291f;
-            color: #ffffff;
+            align-items: center;
+            gap: 10px;
+            margin: 4px 0;
+            min-height: 42px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 650;
         }
-
-        .homepage-menu h2 {
-            margin: 0 0 28px;
-            text-align: center;
-            font-size: 17px;
-            line-height: 1.25;
+        .nav-link:hover { background: #f9fafb; color: #111827; }
+        .nav-link.active {
+            background: #fff7e8;
+            color: #111827;
+            box-shadow: inset 3px 0 0 var(--amber);
         }
-
-        .homepage-menu a {
-            display: block;
-            margin-bottom: 8px;
-            padding: 12px 10px;
-            border-radius: 6px;
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 700;
+        .nav-icon {
+            width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
+            color: var(--amber);
+            font-size: 14px;
         }
-
-        .homepage-menu a.active {
-            background: #e5a500;
-            color: #111111;
-        }
-
-        .homepage-menu form {
-            margin: 0;
-        }
-
-        .homepage-menu-button {
-            width: 100%;
-            border: 1px solid #ffffff;
-            border-radius: 6px;
-            padding: 11px 10px;
-            background: transparent;
-            color: #ffffff;
-            font-weight: 700;
-        }
-
-        .title-banner {
-            position: relative;
-            min-width: min(720px, 76vw);
-            margin-bottom: clamp(45px, 8vh, 75px);
-            padding: 11px 70px 12px;
-            border-radius: 999px;
-            background: var(--red);
-            color: #ffffff;
-            font-size: clamp(23px, 3vw, 39px);
-            line-height: 1;
-            font-weight: 800;
-            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
-        }
-
-        .title-banner::before,
-        .title-banner::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            width: clamp(35px, 8vw, 105px);
-            height: 4px;
-            background: var(--gold);
-        }
-
-        .title-banner::before {
-            left: 1.8%;
-        }
-
-        .title-banner::after {
-            right: 1.8%;
-        }
-
-        .hero h1 {
-            max-width: 1050px;
-            margin: 0;
-            font-size: clamp(54px, 8.2vw, 106px);
-            line-height: 1.08;
-            letter-spacing: -5px;
-            font-weight: 900;
-        }
-
-        .proposal {
-            margin: clamp(30px, 5vh, 55px) 0 0;
-            font-size: clamp(28px, 4.1vw, 54px);
-            line-height: 1.1;
-            font-weight: 800;
-        }
-
-        .footer-line {
-            position: absolute;
-            z-index: 3;
-            left: 0;
-            bottom: 1.25%;
-            width: 100%;
-            min-height: 62px;
+        .login-link {
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #252525;
-            color: #ffffff;
-            font-size: clamp(15px, 2vw, 25px);
+            gap: 8px;
+            height: 44px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            color: #92400e;
+            background: #fff;
+            font-weight: 750;
+        }
+        .login-link:hover { border-color: #f59e0b; background: #fff7e8; }
+        main {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            min-height: 100vh;
+            padding: 64px clamp(36px, 7vw, 110px);
+        }
+        .hero { max-width: 900px; }
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+            color: #fbbf24;
+            font-size: 13px;
             font-weight: 800;
-            text-align: center;
-            padding: 12px 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
         }
-
-        .footer-line::before,
-        .footer-line::after {
+        .eyebrow::before {
             content: "";
-            position: absolute;
-            bottom: 100%;
-            width: 28%;
-            height: 55px;
-            background: var(--gold);
-            clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 100%, 0 100%);
+            width: 28px;
+            height: 2px;
+            background: var(--amber);
         }
-
-        .footer-line::before {
-            left: 0;
+        h1 {
+            max-width: 820px;
+            margin: 0;
+            font-size: clamp(52px, 7vw, 92px);
+            line-height: 0.98;
+            letter-spacing: -0.065em;
         }
-
-        .footer-line::after {
-            right: 0;
-            transform: scaleX(-1);
+        .accent { color: #fbbf24; }
+        .subtitle {
+            max-width: 650px;
+            margin: 28px 0 36px;
+            color: #6b7280;
+            font-size: clamp(18px, 2vw, 23px);
+            line-height: 1.55;
         }
-
-        @media (max-width: 700px) {
-            .homepage-menu {
-                position: relative;
-                width: 100%;
-                min-height: auto;
-                padding: 12px 16px;
-                flex-direction: row;
-                align-items: center;
-                gap: 8px;
-            }
-
-            .homepage-menu h2 {
-                flex: 1;
-                margin: 0;
-                text-align: left;
-            }
-
-            .homepage-menu a {
-                margin: 0;
-            }
-
-            .hero {
-                min-height: calc(100vh - 64px);
-                padding: 80px 16px 100px;
-            }
-
-            .title-banner {
-                min-width: 88vw;
-                padding-inline: 20px;
-            }
-
-            .hero h1 {
-                letter-spacing: -2px;
-            }
-
-            .footer-line {
-                min-height: 72px;
-            }
+        .actions { display: flex; gap: 12px; }
+        .button {
+            height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0 20px;
+            border-radius: 9px;
+            font-weight: 800;
+        }
+        .button-primary { color: #ffffff; background: #111827; }
+        .button-primary:hover { background: #fbbf24; }
+        .button-secondary { border: 1px solid var(--line); background: #ffffff; color: #374151; }
+        .button-secondary:hover { border-color: rgba(245, 158, 11, 0.5); }
+        .mobile-menu { display: none; }
+        @media (max-width: 780px) {
+            .shell { display: block; }
+            .sidebar { position: relative; width: 100%; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+            .brand { margin: 0 0 12px; }
+            .nav-label { display: none; }
+            .sidebar nav { display: flex; gap: 6px; }
+            .nav-link { flex: 1; justify-content: center; }
+            .login-link { position: static; width: 100%; margin-top: 10px; }
+            main { min-height: calc(100vh - 180px); padding: 52px 24px; }
+            h1 { font-size: clamp(46px, 14vw, 68px); }
         }
     </style>
 </head>
 <body>
-<div class="homepage">
-    <aside class="homepage-menu">
-        <h2>Selangor Public Feedback</h2>
-        <a href="{{ route('dashboard') }}" class="active">Dashboard</a>
-        @auth
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="homepage-menu-button">Log out</button>
-            </form>
-        @else
-            <a href="{{ route('login') }}">Admin login</a>
-        @endauth
+<div class="shell">
+    <aside class="sidebar">
+        <a class="brand" href="{{ route('home') }}">
+            <span class="brand-mark">SP</span>
+            <span>Selangor Public Feedback</span>
+        </a>
+        <div class="nav-label">Menu</div>
+        <nav class="guest-navigation">
+            <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
+                <span class="nav-icon">⌂</span>
+                Homepage
+            </a>
+            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+        </nav>
+        <a class="login-link" href="/admin/login">
+            <span>↗</span>
+            Login as Admin
+        </a>
     </aside>
-
-    <div class="top-band" aria-hidden="true"></div>
-
-    <main class="hero">
-        <div class="title-banner">Selangor Public Feedback</div>
-
-        <h1>Selangor Sentiment<br>Analysis Mockup</h1>
-
-        <p class="proposal">Proposal by BT05</p>
+    <main>
+        <section class="hero">
+            <div class="eyebrow">Public sentiment platform</div>
+            <h1>Selangor <span class="accent">Public Feedback</span></h1>
+            <p class="subtitle">
+                View public feedback analysis, sentiment trends, and category insights from imported Facebook comments.
+            </p>
+            <div class="actions">
+                <a class="button button-primary" href="{{ route('dashboard') }}">View dashboard →</a>
+                <a class="button button-secondary" href="/admin/login">Admin login</a>
+            </div>
+        </section>
     </main>
-
-    <div class="footer-line">
-        These mockups show selected screens, may vary with the final product
-    </div>
-
-    <div class="bottom-band" aria-hidden="true"></div>
 </div>
 </body>
 </html>

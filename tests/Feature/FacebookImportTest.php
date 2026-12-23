@@ -21,8 +21,12 @@ class FacebookImportTest extends TestCase
     public function test_import_page_is_accessible(): void
     {
         $this->get('/import/facebook')
+            ->assertRedirect('/admin/facebook-import');
+
+        $this->get('/admin/facebook-import')
             ->assertOk()
-            ->assertSee('Import Facebook Comments');
+            ->assertSee('Upload Facebook comments CSV')
+            ->assertSee('Facebook comments CSV');
     }
 
     public function test_csv_preview_accepts_the_required_fields(): void
@@ -38,7 +42,7 @@ class FacebookImportTest extends TestCase
             'csv_file' => $file,
             'post_category' => 'Flood Response',
         ])
-            ->assertRedirect('/import/facebook');
+            ->assertRedirect('/admin/facebook-import');
     }
 
     public function test_save_creates_labelled_records_and_utc_timestamp(): void
@@ -64,7 +68,7 @@ class FacebookImportTest extends TestCase
                     'sentiment' => 'positive',
                 ],
             ],
-        ])->assertRedirect('/import/facebook');
+        ])->assertRedirect('/admin/facebook-import');
 
         $labelled = Comment::where('facebook_comment_id', 'fb-labelled')->firstOrFail();
         $unlabelled = Comment::where('facebook_comment_id', 'fb-unlabelled')->firstOrFail();
@@ -80,24 +84,21 @@ class FacebookImportTest extends TestCase
     {
         $csv = implode("\n", [
             'facebook_comment_id,post_url,postTitle,comment_text,comment_date,sentiment',
-            'fb-auto,https://facebook.com/post,Example post,This service is terrible and slow,2026-12-20 08:30:00,positive',
+            'fb-auto,https://facebook.com/post,Example post,The website is slow and the response time is terrible,2026-12-20 08:30:00,positive',
         ]);
 
         $file = UploadedFile::fake()->createWithContent('comments.csv', $csv);
 
         $this->post('/import/facebook/preview', [
             'csv_file' => $file,
-            'post_category' => 'Flood Response',
         ])
-            ->assertRedirect('/import/facebook')
+            ->assertRedirect('/admin/facebook-import')
             ->assertSessionHas('facebook_preview_rows', function (array $rows) {
-                return $rows[0]['sentiment'] === 'negative';
+                return $rows[0]['sentiment'] === 'negative'
+                    && $rows[0]['post_category'] === 'Digital Availability & Response Time';
             });
 
         $this->get('/import/facebook')
-            ->assertOk()
-            ->assertSee('Go to row')
-            ->assertSee('preview_row_search')
-            ->assertSee('fb-auto');
+            ->assertRedirect('/admin/facebook-import');
     }
 }

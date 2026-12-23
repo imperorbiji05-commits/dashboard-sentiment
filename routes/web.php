@@ -1,42 +1,50 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacebookImportController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CommentController;
+use App\Models\Comment;
+use Illuminate\Support\Facades\Auth;
 
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.submit');
-});
+Route::view('/', 'homepage')->name('home');
 
-Route::get('/', function () {
-    return view('homepage');
-})->name('home');
+Route::get('/dashboard', function () {
+    $comments = Comment::query();
 
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->name('dashboard');
+    return view('dashboard', [
+        'total' => (clone $comments)->count(),
+        'positive' => (clone $comments)->where('sentiment', 'positive')->count(),
+        'neutral' => (clone $comments)->where('sentiment', 'neutral')->count(),
+        'negative' => (clone $comments)->where('sentiment', 'negative')->count(),
+        'unlabelled' => (clone $comments)->whereNull('sentiment')->count(),
+        'categoryCounts' => (clone $comments)
+            ->whereNotNull('post_category')
+            ->get()
+            ->groupBy('post_category')
+            ->map(fn ($items) => [
+                'total' => $items->count(),
+                'positive' => $items->where('sentiment', 'positive')->count(),
+                'neutral' => $items->where('sentiment', 'neutral')->count(),
+                'negative' => $items->where('sentiment', 'negative')->count(),
+            ]),
+    ]);
+})->name('dashboard');
+Route::redirect('/login', '/admin/login')->name('login');
+Route::redirect('/import/facebook', '/admin/facebook-import')->name('import.facebook');
+Route::redirect('/comments', '/admin/comments')->name('comments.index');
+
+Route::post('/login', fn () => redirect('/admin/login'))->name('login.submit');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/import/facebook', [FacebookImportController::class, 'index'])
-        ->name('import.facebook');
     Route::post('/import/facebook/preview', [FacebookImportController::class, 'preview'])
         ->name('import.facebook.preview');
     Route::post('/import/facebook/save', [FacebookImportController::class, 'save'])
         ->name('import.facebook.save');
 
-    Route::get('/comments', [CommentController::class, 'index'])
-        ->name('comments.index');
-    Route::post('/comments/{comment}/sentiment', [CommentController::class, 'updateSentiment'])
-        ->name('comments.sentiment');
-    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
-        ->name('comments.destroy');
-    Route::delete('/comments', [CommentController::class, 'destroyAll'])
-        ->name('comments.destroy-all');
+    Route::post('/logout', function (\Illuminate\Http\Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
+        return redirect('/');
+    })->name('logout');
 });

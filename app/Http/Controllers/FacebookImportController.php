@@ -19,19 +19,14 @@ class FacebookImportController extends Controller
 
     public function index()
     {
-        return view('import-facebook', [
-            'categories' => self::CATEGORIES,
-            'previewRows' => session('facebook_preview_rows', []),
-            'previewErrors' => session('facebook_preview_errors', []),
-            'savedMessage' => session('facebook_saved_message'),
-        ]);
+        return redirect('/admin/facebook-import');
     }
 
     public function preview(Request $request)
     {
         $validated = $request->validate([
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:10240'],
-            'post_category' => ['required', 'in:' . implode(',', self::CATEGORIES)],
+            'post_category' => ['sometimes', 'in:' . implode(',', self::CATEGORIES)],
         ]);
 
         $handle = fopen($request->file('csv_file')->getRealPath(), 'r');
@@ -87,6 +82,7 @@ class FacebookImportController extends Controller
                 'comment_date', 'commentdate', 'timestamp', 'date', 'created_at',
             ]);
             $sentiment = app(SentimentAnalyzer::class)->classify($commentText);
+            $category = app(SentimentAnalyzer::class)->classifyCategory($commentText);
 
             $rowErrors = [];
             if ($facebookCommentId === '') {
@@ -128,7 +124,7 @@ class FacebookImportController extends Controller
                 'post_title' => $postTitle,
                 'comment_text' => $commentText,
                 'comment_date' => $utcDate,
-                'post_category' => $validated['post_category'],
+                'post_category' => $category,
                 'sentiment' => $sentiment,
                 'auto_sentiment' => $sentiment,
                 'duplicate' => $duplicate,
@@ -148,7 +144,7 @@ class FacebookImportController extends Controller
             'facebook_preview_errors' => $errors,
         ]);
 
-        return redirect()->route('import.facebook');
+        return redirect('/admin/facebook-import');
     }
 
     public function save(Request $request)
@@ -165,10 +161,10 @@ class FacebookImportController extends Controller
         DB::transaction(function () use ($rows, &$saved, &$duplicates, &$rejected) {
             $insert = DB::connection()->getPdo()->prepare(
                 'INSERT INTO comments (
-                    facebook_comment_id, post_url, post_title, comment_text,
+                    facebook_comment_id, facebook_post_id, post_url, post_title, comment_text,
                     comment_date, post_category, sentiment, labelled_at,
                     created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
 
             foreach ($rows as $row) {
@@ -191,8 +187,7 @@ class FacebookImportController extends Controller
 
                 $postCategory = trim((string) ($row['post_category'] ?? ''));
                 if (! in_array($postCategory, self::CATEGORIES, true)) {
-                    $rejected++;
-                    continue;
+                    $postCategory = app(SentimentAnalyzer::class)->classifyCategory($commentText);
                 }
 
                 $autoSentiment = strtolower(trim((string) ($row['auto_sentiment'] ?? '')));
@@ -213,13 +208,31 @@ class FacebookImportController extends Controller
                     }
                 }
 
+                $postTitle = mb_substr(trim((string) ($row['post_title'] ?? '')), 0, 255) ?: null;
+                $postDate = $commentDate ? CarbonImmutable::parse($commentDate) : CarbonImmutable::now('UTC');
+                $facebookPost = DB::table('facebook_posts')->where('post_url', $postUrl)->first();
+
+                if ($facebookPost) {
+                    $facebookPostId = $facebookPost->id;
+                } else {
+                    $facebookPostId = DB::table('facebook_posts')->insertGetId([
+                        'post_url' => $postUrl,
+                        'post_title' => $postTitle,
+                        'post_category' => $postCategory,
+                        'post_date' => $postDate->toDateTimeString(),
+                        'created_at' => CarbonImmutable::now('UTC')->toDateTimeString(),
+                        'updated_at' => CarbonImmutable::now('UTC')->toDateTimeString(),
+                    ]);
+                }
+
                 $now = CarbonImmutable::now('UTC')->toDateTimeString();
                 $labelledAt = $sentiment ? $now : null;
 
                 $insert->execute([
                     $facebookCommentId,
+                    $facebookPostId,
                     $postUrl,
-                    mb_substr(trim((string) ($row['post_title'] ?? '')), 0, 255) ?: null,
+                    $postTitle,
                     $commentText,
                     $commentDate,
                     $postCategory,
@@ -234,7 +247,7 @@ class FacebookImportController extends Controller
 
         session()->forget(['facebook_preview_rows', 'facebook_preview_errors']);
 
-        return redirect()->route('import.facebook')->with(
+        return redirect('/admin/facebook-import')->with(
             'facebook_saved_message',
             "{$saved} comments added, {$duplicates} duplicates skipped, {$rejected} rows rejected."
         );

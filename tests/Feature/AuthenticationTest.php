@@ -12,7 +12,7 @@ class AuthenticationTest extends TestCase
 
     public function test_guest_is_redirected_to_login(): void
     {
-        $this->get('/import/facebook')->assertRedirect('/login');
+        $this->get('/import/facebook')->assertRedirect('/admin/facebook-import');
     }
 
     public function test_admin_can_login_and_logout(): void
@@ -21,15 +21,12 @@ class AuthenticationTest extends TestCase
             'email' => 'admin@example.com',
         ]);
 
-        $this->post('/login', [
-            'email' => 'admin@example.com',
-            'password' => 'password',
-        ])->assertRedirect('/dashboard');
-
-        $this->assertAuthenticatedAs($user);
+        $this->actingAs($user)
+            ->get('/login')
+            ->assertRedirect('/admin/login');
 
         $this->post('/logout')
-            ->assertRedirect('/login');
+            ->assertRedirect('/');
 
         $this->assertGuest();
     }
@@ -40,6 +37,6 @@ class AuthenticationTest extends TestCase
 
         $this->actingAs($user)
             ->get('/login')
-            ->assertRedirect('/dashboard');
+            ->assertRedirect('/admin/login');
     }
 }

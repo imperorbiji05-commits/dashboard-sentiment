@@ -14,10 +14,9 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
-        $this->get('/')->assertOk();
-        $this->get('/')->assertSee('Selangor Sentiment');
-        $this->get('/dashboard')->assertOk();
-        $this->get('/import/facebook')->assertRedirect('/login');
-        $this->get('/login')->assertOk();
+        $this->get('/')->assertOk()->assertSee('Selangor');
+        $this->get('/dashboard')->assertOk()->assertSee('Public Feedback Dashboard');
+        $this->get('/import/facebook')->assertRedirect('/admin/facebook-import');
+        $this->get('/login')->assertRedirect('/admin/login');
     }
 }

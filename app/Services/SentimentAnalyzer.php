@@ -6,6 +6,76 @@ use Illuminate\Support\Facades\Http;
 
 class SentimentAnalyzer
 {
+    public function classifyCategory(string $text): string
+    {
+        $text = trim($text);
+        if ($text === '') {
+            return 'Water Supply';
+        }
+
+        $apiKey = (string) config('services.sentiment.api_key');
+        $apiUrl = (string) config('services.sentiment.api_url');
+
+        if ($apiKey !== '' && $apiUrl !== '') {
+            try {
+                $response = Http::timeout((int) config('services.sentiment.timeout', 15))
+                    ->acceptJson()
+                    ->withToken($apiKey)
+                    ->post($apiUrl, [
+                        'model' => (string) config('services.sentiment.model', 'gpt-4o-mini'),
+                        'messages' => [
+                            [
+                                'role' => 'system',
+                                'content' => 'Classify the comment into exactly one category: Flood Response, Water Supply, Waste Management, or Digital Availability & Response Time. Use Flood Response for flood/cleaning/emergency response, Water Supply for water supply/pipes/leaks, Waste Management for rubbish/garbage/drainage waste, and Digital Availability & Response Time for website/app/portal/service response and waiting time.',
+                            ],
+                            ['role' => 'user', 'content' => $text],
+                        ],
+                        'temperature' => 0,
+                    ]);
+
+                if ($response->successful()) {
+                    $result = trim((string) data_get($response->json(), 'choices.0.message.content', ''));
+                    $categories = [
+                        'Flood Response',
+                        'Water Supply',
+                        'Waste Management',
+                        'Digital Availability & Response Time',
+                    ];
+
+                    foreach ($categories as $category) {
+                        if (strcasecmp($result, $category) === 0) {
+                            return $category;
+                        }
+                    }
+                }
+            } catch (\Throwable) {
+                // Fall back to the built-in category classifier.
+            }
+        }
+
+        $normalized = mb_strtolower(preg_replace('/[^a-zA-Z0-9\p{L}\s]/u', ' ', $text) ?? '');
+
+        $rules = [
+            'Flood Response' => ['flood', 'banjir', 'rescue', 'bantu banjir', 'cleanup', 'bersih'],
+            'Waste Management' => ['rubbish', 'garbage', 'sampah', 'waste', 'lorong sampah', 'drain'],
+            'Digital Availability & Response Time' => ['website', 'portal', 'app', 'application', 'system', 'online', 'response time', 'waiting', 'lamat reply', 'lembab'],
+        ];
+
+        foreach ($rules as $category => $keywords) {
+            foreach ($keywords as $keyword) {
+                if (str_contains($normalized, $keyword)) {
+                    return $category;
+                }
+            }
+        }
+
+        if (str_contains($normalized, 'water') || str_contains($normalized, 'air')) {
+            return 'Water Supply';
+        }
+
+        return 'Water Supply';
+    }
+
     public function classify(string $text): string
     {
         $text = trim($text);
