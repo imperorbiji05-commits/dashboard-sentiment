@@ -1,0 +1,4 @@
+commentId,postUrl,postTitle,text,timestamp
+fb-sample-001,https://www.facebook.com/example/posts/1001,"Media Selangor Flood Response","The cleanup work was fast and the flood response team helped my area.",2026-12-20T08:30:00+08:00
+fb-sample-002,https://www.facebook.com/example/posts/1001,"Media Selangor Flood Response","There has been no update about the water supply repair.",2026-12-20T09:15:00+08:00
+fb-sample-003,https://www.facebook.com/example/posts/1001,"Media Selangor Flood Response","I am not sure whether this post is related to the state government's response.",2026-12-20T10:00:00+08:00
