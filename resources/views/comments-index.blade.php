@@ -11,6 +11,7 @@ z<!DOCTYPE html>
         .sidebar a { color: white; text-decoration: none; }
         .sidebar .active { background: #f97316; border-radius: 6px; }
         .comment-text { max-width: 360px; white-space: normal; }
+        .row-number { width: 70px; }
     </style>
 </head>
 <body>
@@ -33,6 +34,18 @@ z<!DOCTYPE html>
             @if (session('comment_message'))
                 <div class="alert alert-success">{{ session('comment_message') }}</div>
             @endif
+
+            <div class="d-flex justify-content-end mb-3">
+                <form method="POST" action="{{ route('comments.destroy-all') }}"
+                    onsubmit="return confirm('Delete all imported comments? This action cannot be undone.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-outline-danger"
+                        @disabled($comments->total() === 0)>
+                        Delete All Comments
+                    </button>
+                </form>
+            </div>
 
             <form method="GET" class="card card-body mb-3">
                 <div class="row g-2">
@@ -68,6 +81,7 @@ z<!DOCTYPE html>
                 <table class="table table-striped table-bordered align-middle">
                     <thead class="table-dark">
                         <tr>
+                            <th class="row-number">No.</th>
                             <th>ID</th>
                             <th>Comment</th>
                             <th>Date (UTC)</th>
@@ -80,6 +94,7 @@ z<!DOCTYPE html>
                     <tbody>
                         @forelse ($comments as $comment)
                             <tr>
+                                <td class="fw-bold">{{ $comments->firstItem() + $loop->index }}</td>
                                 <td>{{ $comment->facebook_comment_id }}</td>
                                 <td class="comment-text">{{ $comment->comment_text }}</td>
                                 <td>
@@ -105,21 +120,29 @@ z<!DOCTYPE html>
                                     @endif
                                 </td>
                                 <td>
-                                    <form method="POST" action="{{ route('comments.sentiment', $comment) }}" class="d-flex gap-2">
-                                        @csrf
-                                        <select name="sentiment" class="form-select form-select-sm" required>
-                                            <option value="">Select</option>
-                                            <option value="positive" @selected($comment->sentiment === 'positive')>Positive</option>
-                                            <option value="neutral" @selected($comment->sentiment === 'neutral')>Neutral</option>
-                                            <option value="negative" @selected($comment->sentiment === 'negative')>Negative</option>
-                                        </select>
-                                        <button type="submit" class="btn btn-sm btn-danger">Save</button>
-                                    </form>
+                                    <div class="d-flex flex-column gap-2">
+                                        <form method="POST" action="{{ route('comments.sentiment', $comment) }}" class="d-flex gap-2">
+                                            @csrf
+                                            <select name="sentiment" class="form-select form-select-sm" required>
+                                                <option value="">Select</option>
+                                                <option value="positive" @selected($comment->sentiment === 'positive')>Positive</option>
+                                                <option value="neutral" @selected($comment->sentiment === 'neutral')>Neutral</option>
+                                                <option value="negative" @selected($comment->sentiment === 'negative')>Negative</option>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-danger">Save</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('comments.destroy', $comment) }}"
+                                            onsubmit="return confirm('Delete this comment? This action cannot be undone.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Delete</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4">No comments have been imported.</td>
+                                <td colspan="8" class="text-center py-4">No comments have been imported.</td>
                             </tr>
                         @endforelse
                     </tbody>

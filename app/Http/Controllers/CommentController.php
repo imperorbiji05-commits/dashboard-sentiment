@@ -43,4 +43,19 @@ class CommentController extends Controller
 
         return back()->with('comment_message', 'Sentiment label saved.');
     }
+
+    public function destroy(Comment $comment)
+    {
+        $comment->delete();
+
+        return back()->with('comment_message', 'Comment deleted successfully.');
+    }
+
+    public function destroyAll()
+    {
+        $deleted = Comment::query()->delete();
+
+        return redirect()->route('comments.index')
+            ->with('comment_message', "{$deleted} comments deleted successfully.");
+    }
 }

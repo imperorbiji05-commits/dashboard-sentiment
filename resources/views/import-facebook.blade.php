@@ -12,6 +12,8 @@
         .sidebar .active { background: #f97316; border-radius: 6px; }
         .comment-text { min-width: 260px; }
         .table-wrap { overflow-x: auto; }
+        .preview-row-highlight { background: #fff3cd !important; }
+        .row-number { width: 70px; }
     </style>
 </head>
 <body>
@@ -115,13 +117,20 @@
                     @csrf
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <strong>{{ count($previewRows) }} comments ready to review</strong>
-                        <button type="submit" class="btn btn-success">Save All</button>
+                        <div class="d-flex align-items-center gap-2">
+                            <label for="preview_row_search" class="form-label mb-0">Go to row</label>
+                            <input id="preview_row_search" type="number" min="1" class="form-control"
+                                style="width: 110px" placeholder="Row no.">
+                            <button type="button" id="preview_row_search_button" class="btn btn-dark">Search</button>
+                            <button type="submit" class="btn btn-success">Save All</button>
+                        </div>
                     </div>
 
                     <div class="card table-wrap">
                         <table class="table table-striped align-middle mb-0">
                             <thead>
                                 <tr>
+                                    <th class="row-number">No.</th>
                                     <th>Comment text</th>
                                     <th>Post title</th>
                                     <th>Post category</th>
@@ -132,7 +141,8 @@
                             </thead>
                             <tbody>
                                 @foreach ($previewRows as $index => $row)
-                                    <tr>
+                                    <tr id="preview-row-{{ $row['line_number'] }}" data-line-number="{{ $row['line_number'] }}">
+                                        <td class="fw-bold">{{ $row['line_number'] }}</td>
                                         <td class="comment-text">
                                             {{ $row['comment_text'] ?: 'Missing comment text' }}
                                             <input type="hidden" name="rows[{{ $index }}][comment_text]" value="{{ $row['comment_text'] }}">
@@ -181,5 +191,47 @@
         </main>
     </div>
 </div>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('preview_row_search');
+        const searchButton = document.getElementById('preview_row_search_button');
+
+        function goToPreviewRow() {
+            if (!searchInput) {
+                return;
+            }
+
+            const lineNumber = searchInput.value.trim();
+            if (!lineNumber) {
+                searchInput.focus();
+                return;
+            }
+
+            document.querySelectorAll('.preview-row-highlight')
+                .forEach(row => row.classList.remove('preview-row-highlight'));
+
+            const row = document.querySelector('[data-line-number="' + CSS.escape(lineNumber) + '"]');
+            if (!row) {
+                alert('Row ' + lineNumber + ' was not found in this preview.');
+                return;
+            }
+
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            row.classList.add('preview-row-highlight');
+        }
+
+        if (searchButton) {
+            searchButton.addEventListener('click', goToPreviewRow);
+        }
+        if (searchInput) {
+            searchInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    goToPreviewRow();
+                }
+            });
+        }
+    });
+</script>
 </body>
 </html>

@@ -32,6 +32,10 @@ Route::middleware('auth')->group(function () {
         ->name('comments.index');
     Route::post('/comments/{comment}/sentiment', [CommentController::class, 'updateSentiment'])
         ->name('comments.sentiment');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+        ->name('comments.destroy');
+    Route::delete('/comments', [CommentController::class, 'destroyAll'])
+        ->name('comments.destroy-all');
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');

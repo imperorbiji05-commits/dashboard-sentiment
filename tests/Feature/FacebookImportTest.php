@@ -93,5 +93,11 @@ class FacebookImportTest extends TestCase
             ->assertSessionHas('facebook_preview_rows', function (array $rows) {
                 return $rows[0]['sentiment'] === 'negative';
             });
+
+        $this->get('/import/facebook')
+            ->assertOk()
+            ->assertSee('Go to row')
+            ->assertSee('preview_row_search')
+            ->assertSee('fb-auto');
     }
 }
