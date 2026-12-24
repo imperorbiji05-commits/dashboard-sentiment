@@ -25,11 +25,6 @@ class FacebookPostsTable
                     ->wrap()
                     ->limit(80)
                     ->tooltip(fn (FacebookPost $record): ?string => $record->post_title),
-                TextColumn::make('post_category')
-                    ->label('Category')
-                    ->badge()
-                    ->color('warning')
-                    ->searchable(),
                 TextColumn::make('comments_count')
                     ->label('Comments')
                     ->counts('comments')

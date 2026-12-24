@@ -13,6 +13,11 @@ class ListComments extends ListRecords
 
     protected ?string $heading = 'Imported Comments';
 
+    public function getHeaderWidgets(): array
+    {
+        return [];
+    }
+
     protected function getHeaderActions(): array
     {
         return [

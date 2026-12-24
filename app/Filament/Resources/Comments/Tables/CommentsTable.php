@@ -6,6 +6,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DeleteAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\SelectColumn;
+use Carbon\CarbonImmutable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
@@ -17,39 +19,62 @@ class CommentsTable
             ->columns([
                 TextColumn::make('row_number')
                     ->label('No.')
-                    ->rowIndex(),
+                    ->rowIndex()
+                    ->width('52px')
+                    ->alignCenter(),
                 TextColumn::make('comment_text')
                     ->label('Comment')
                     ->searchable()
                     ->wrap()
                     ->limit(120)
-                    ->tooltip(fn ($record): ?string => $record->comment_text),
+                    ->tooltip(fn ($record): ?string => $record->comment_text)
+                    ->width('32%'),
                 TextColumn::make('post_title')
                     ->label('Post title')
                     ->searchable()
                     ->wrap()
                     ->limit(80)
-                    ->tooltip(fn ($record): ?string => $record->post_title),
-                TextColumn::make('post_category')
+                    ->tooltip(fn ($record): ?string => $record->post_title)
+                    ->width('18%'),
+                SelectColumn::make('post_category')
                     ->label('Category')
                     ->searchable()
-                    ->badge()
-                    ->color('warning'),
-                TextColumn::make('sentiment')
+                    ->options([
+                        'Flood Response' => 'Flood Response',
+                        'Water Supply' => 'Water Supply',
+                        'Waste Management' => 'Waste Management',
+                        'Digital Availability & Response Time' => 'Digital Availability & Response Time',
+                    ])
+                    ->native(false)
+                    ->selectablePlaceholder(false)
+                    ->extraInputAttributes(['class' => 'rounded-lg'])
+                    ->width('180px'),
+                SelectColumn::make('sentiment')
                     ->label('Sentiment')
-                    ->badge()
-                    ->color(fn (?string $state): string => match ($state) {
-                        'positive' => 'success',
-                        'negative' => 'danger',
-                        'neutral' => 'gray',
-                        default => 'warning',
-                    })
-                    ->formatStateUsing(fn (?string $state): string => $state ? ucfirst($state) : 'Unlabelled')
-                    ->sortable(),
+                    ->options([
+                        'positive' => 'Positive',
+                        'neutral' => 'Neutral',
+                        'negative' => 'Negative',
+                    ])
+                    ->native(false)
+                    ->selectablePlaceholder(false)
+                    ->extraInputAttributes(['class' => 'rounded-lg'])
+                    ->width('130px')
+                    ->updateStateUsing(function ($record, ?string $state) {
+                        if (! in_array($state, ['positive', 'neutral', 'negative'], true)) {
+                            return;
+                        }
+
+                        $record->update([
+                            'sentiment' => $state,
+                            'labelled_at' => CarbonImmutable::now('UTC'),
+                        ]);
+                    }),
                 TextColumn::make('comment_date')
                     ->label('Comment date (UTC)')
                     ->dateTime('Y-m-d H:i')
-                    ->sortable(),
+                    ->sortable()
+                    ->width('150px'),
                 TextColumn::make('comment_url')
                     ->label('Origin Comment')
                     ->getStateUsing(fn (): string => 'Open')
@@ -61,7 +86,9 @@ class CommentsTable
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('warning')
                     ->formatStateUsing(fn (): string => 'Open')
-                    ->tooltip('Open the original Facebook comment'),
+                    ->tooltip('Open the original Facebook comment')
+                    ->width('130px')
+                    ->alignCenter(),
             ])
             ->filters([
                 SelectFilter::make('sentiment')
